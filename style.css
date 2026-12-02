@@ -40,20 +40,16 @@ button, input, textarea { font: inherit; color: inherit; }
 @media (min-width: 900px) {
   .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; padding-bottom: 24px; }
   .output { position: sticky; top: 64px; }
+  #jump { display: none; }
   #body { max-height: calc(100vh - 260px); overflow: auto; }
 }
 
 .input, .output { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
 
-.types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-.types button:last-child:nth-child(odd) { grid-column: span 2; }
-@media (min-width: 520px) {
-  .types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .types button:last-child:nth-child(odd) { grid-column: auto; }
-}
+.types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
 .types button {
-  min-height: 48px; padding: 8px; border-radius: var(--r); cursor: pointer;
-  border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: 15px;
+  min-height: 48px; padding: 4px; border-radius: var(--r); cursor: pointer; line-height: 1.3; word-break: keep-all;
+  border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: 14px;
 }
 .types button[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--accent-bg); color: var(--accent); }
 
@@ -71,7 +67,7 @@ input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--acc
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   border: 1px solid var(--line); background: #fff; border-radius: 999px;
-  padding: 4px 12px; font-size: 14px; cursor: pointer; min-height: 36px;
+  padding: 4px 16px; font-size: 15px; cursor: pointer; min-height: 40px;
 }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .ask { margin-top: 8px; }
@@ -80,10 +76,18 @@ input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--acc
 .group { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 12px; }
 .group-head { border: 0; background: none; padding: 4px 0; color: var(--accent); font-weight: 600; cursor: pointer; }
 
-.subject { display: block; margin-bottom: 12px; }
+.subject { margin-bottom: 12px; scroll-margin-top: 72px; }
+.subject > label { display: block; font-size: 13px; color: var(--sub); margin-bottom: 4px; }
+.subject-box { display: flex; gap: 8px; }
+.subject-box button { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 0 16px; cursor: pointer; font-weight: 600; }
+.edited { font-size: 14px; color: var(--sub); margin: 8px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.edited[hidden] { display: none; }
+.edited button { border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-weight: 600; }
+.reset { margin-left: auto; margin-right: 8px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 14px; cursor: pointer; }
 .subject[hidden] { display: none; }
 #body {
-  min-height: 260px; resize: vertical; line-height: 1.75; font-size: 15px; background: #fbfcfc;
+  min-height: 260px; resize: vertical; line-height: 1.75; font-size: 16px; background: #fbfcfc;
+  scroll-margin-top: 72px;
 }
 .warn { color: var(--warn); font-size: 14px; margin: 8px 0 0; }
 
@@ -122,4 +126,14 @@ body.locked .top, body.locked .wrap { display: none; }
 .lock-box button {
   width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: var(--r);
   background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+}
+
+#jump.pulse { animation: pulse .7s ease-out; }
+@keyframes pulse { 0% { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); } 100% { background: #fff; } }
+.top h1 { white-space: nowrap; }
+@media (max-width: 374px) {
+  .top { padding: 12px; }
+  .top h1 { font-size: 15px; }
+  .reset { padding: 4px 8px; font-size: 13px; }
+  .mode button { padding: 4px 12px; }
 }
