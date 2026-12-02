@@ -31,7 +31,7 @@ window.startApp = () => {
     allFields(t).forEach((f) => {
       if (f.key in v) return;
       if (f.kind === 'choice') v[f.key] = typeof f.default === 'number' ? f.default : null;
-      else if (f.kind === 'multi') v[f.key] = [];
+      else if (f.kind === 'multi') v[f.key] = Array.isArray(f.default) ? f.default.slice() : [];
       else if (f.kind === 'datetime') v[f.key] = { d: '', t: '' };
       else v[f.key] = '';
     });
