@@ -5,7 +5,8 @@ window.startApp = () => {
 
   // 画面の状態
   const st = {
-    mode: 'mail',
+    mode: localStorage.getItem('bunsho_mode') === 'line' ? 'line' : 'mail',
+    edited: false,
     type: D.types[0].id,
     name: '',
     v: {},      // 種類ごとの入力 { typeId: { key: 値 } }
@@ -112,7 +113,7 @@ window.startApp = () => {
       b.type = 'button';
       b.textContent = t.short || t.label;
       b.setAttribute('aria-pressed', String(t.id === st.type));
-      b.onclick = () => { st.type = t.id; initDefaults(t); renderTypes(); renderFields(); update(); };
+      b.onclick = () => { st.type = t.id; st.edited = false; initDefaults(t); renderTypes(); renderFields(); update(); };
       nav.appendChild(b);
     });
   }
@@ -228,12 +229,31 @@ window.startApp = () => {
 
   function update() {
     const r = build();
+    $('subjectRow').hidden = st.mode !== 'mail';
+    $('edited').hidden = !st.edited;
+    if (st.edited) return;
+    if ($('body').value && $('body').value !== r.body) {
+      const j = $('jump');
+      j.classList.remove('pulse'); void j.offsetWidth; j.classList.add('pulse');
+    }
     $('subject').value = r.subject;
     $('body').value = r.body;
-    $('subjectRow').hidden = st.mode !== 'mail';
-    $('copySubject').hidden = st.mode !== 'mail';
     checkNg(r.body);
     autoSize();
+  }
+
+  function resetAll() {
+    delete st.v[st.type];
+    delete st.ask[st.type];
+    st.open = {};
+    st.name = '';
+    st.edited = false;
+    $('name').value = '';
+    initDefaults(typeObj());
+    renderFields();
+    update();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast('入力を消しました');
   }
 
   // ---------- コピー ----------
@@ -284,16 +304,32 @@ window.startApp = () => {
   document.querySelectorAll('.mode button').forEach((b) => {
     b.onclick = () => {
       st.mode = b.dataset.mode;
+      localStorage.setItem('bunsho_mode', st.mode);
       document.querySelectorAll('.mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       update();
     };
   });
   $('name').oninput = (e) => { st.name = e.target.value; update(); };
-  $('body').oninput = () => { checkNg($('body').value); autoSize(); };
+  $('body').oninput = () => { st.edited = true; $('edited').hidden = false; checkNg($('body').value); autoSize(); };
+  $('subject').oninput = () => { st.edited = true; $('edited').hidden = false; };
+  $('regen').onclick = () => { st.edited = false; update(); toast('作り直しました'); };
+  $('reset').onclick = resetAll;
+  let seeing = false;
+  $('jump').onclick = () => {
+    if (seeing) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    ($('subjectRow').hidden ? $('body') : $('subjectRow')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => {
+      seeing = es[0].isIntersecting;
+      $('jump').textContent = seeing ? '入力に戻る' : '文章を見る';
+    }, { threshold: 0.25 }).observe($('body'));
+  }
   $('copyBody').onclick = () => copy($('body').value, '本文をコピーしました');
   $('copySubject').onclick = () => copy($('subject').value, '件名をコピーしました');
   if (D.ai && D.ai.enabled && D.ai.endpoint) { $('aiBtn').hidden = false; $('aiBtn').onclick = aiPolish; }
 
+  document.querySelectorAll('.mode button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === st.mode)));
   initDefaults(typeObj());
   renderTypes();
   renderFields();
