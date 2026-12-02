@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>文章づくり</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+<div class="lock" id="lock" hidden>
+  <form id="lockForm" class="lock-box">
+    <h1>文章づくり</h1>
+    <label for="lockPass">パスコード</label>
+    <input id="lockPass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+    <p class="warn" id="lockErr" hidden>パスコードが違います</p>
+    <button type="submit">開く</button>
+  </form>
+</div>
+<header class="top">
+  <h1>文章づくり</h1>
+  <div class="mode" role="group" aria-label="送り方">
+    <button type="button" data-mode="mail" aria-pressed="true">メール</button>
+    <button type="button" data-mode="line" aria-pressed="false">LINE</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="input">
+    <nav class="types" id="types" aria-label="文章の種類"></nav>
+
+    <label class="name">
+      <span>お客様名</span>
+      <span class="name-box"><input id="name" type="text" placeholder="山田" autocomplete="off"><span class="sama">様</span></span>
+    </label>
+
+    <div id="fields"></div>
+  </section>
+
+  <section class="output" aria-label="できた文章">
+    <label class="subject" id="subjectRow">
+      <span>件名</span>
+      <input id="subject" type="text">
+    </label>
+    <textarea id="body" spellcheck="false" aria-label="本文"></textarea>
+    <p class="warn" id="warn" hidden></p>
+    <div class="actions">
+      <button type="button" id="copySubject" class="sub">件名をコピー</button>
+      <button type="button" id="copyBody" class="main">本文をコピー</button>
+      <button type="button" id="aiBtn" class="sub" hidden>AIで整える</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="bunmen.js"></script>
+<script src="bunmen.enc.js"></script>
+<script src="app.js"></script>
+<script src="gate.js"></script>
+</body>
+</html>
