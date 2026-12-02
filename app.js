@@ -59,6 +59,13 @@ window.startApp = () => {
     const v = vals()[key];
     if (f.kind === 'choice') return v === null || v === undefined ? '' : optText(t, f, v, prop);
     if (f.kind === 'multi') return (v || []).map((i) => optText(t, f, i)).filter(Boolean).join(f.join || '\n');
+    if (f.kind === 'urls') {
+      return (v || '').split('\n').map((s) => s.trim()).filter(Boolean).map((s) => {
+        const m = s.match(/^(.*?)\s*(https?:\/\/\S+)$/);
+        if (!m) return '';
+        return '【' + (m[1].trim() || '参考URL') + '】\u0001' + m[2];
+      }).filter(Boolean).join('\n');
+    }
     if (f.kind === 'lines') return (v || '').split('\n').map((s) => s.trim()).filter(Boolean).map((s) => '・' + s).join('\n');
     if (f.kind === 'datetime') {
       if (!v || !v.d) return '';
@@ -100,6 +107,7 @@ window.startApp = () => {
       body = body.replace(/\n/g, '\n\n');
       if (D.common.signature) body += '\n\n' + D.common.signature;
     }
+    body = body.replace(/\u0001/g, '\n');
     const subj = fill(t, t.subject) || '';
     return { subject: subj ? subj + (D.common.subject_suffix || '') : '', body };
   }
@@ -182,9 +190,11 @@ window.startApp = () => {
       row.append(d, tm);
       box.appendChild(row);
     } else {
-      const el = document.createElement(f.kind === 'lines' ? 'textarea' : 'input');
-      if (f.kind !== 'lines') el.type = 'text';
+      const multi = f.kind === 'lines' || f.kind === 'urls';
+      const el = document.createElement(multi ? 'textarea' : 'input');
+      if (!multi) el.type = 'text';
       else el.rows = 3;
+      if (f.kind === 'urls') { el.inputMode = 'url'; el.autocapitalize = 'off'; el.spellcheck = false; }
       el.placeholder = f.placeholder || '';
       el.value = v[f.key] || '';
       el.oninput = () => { v[f.key] = el.value; update(); };
