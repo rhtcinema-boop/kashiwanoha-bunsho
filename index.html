@@ -19,6 +19,7 @@
 </div>
 <header class="top">
   <h1>文章づくり</h1>
+  <button type="button" id="reset" class="reset">新しく作る</button>
   <div class="mode" role="group" aria-label="送り方">
     <button type="button" data-mode="mail" aria-pressed="true">メール</button>
     <button type="button" data-mode="line" aria-pressed="false">LINE</button>
@@ -38,14 +39,15 @@
   </section>
 
   <section class="output" aria-label="できた文章">
-    <label class="subject" id="subjectRow">
-      <span>件名</span>
-      <input id="subject" type="text">
-    </label>
+    <div class="subject" id="subjectRow">
+      <label for="subject">件名</label>
+      <div class="subject-box"><input id="subject" type="text"><button type="button" id="copySubject">コピー</button></div>
+    </div>
     <textarea id="body" spellcheck="false" aria-label="本文"></textarea>
     <p class="warn" id="warn" hidden></p>
+    <p class="edited" id="edited" hidden>手で直した文章を残しています <button type="button" id="regen">作り直す</button></p>
     <div class="actions">
-      <button type="button" id="copySubject" class="sub">件名をコピー</button>
+      <button type="button" id="jump" class="sub">文章を見る</button>
       <button type="button" id="copyBody" class="main">本文をコピー</button>
       <button type="button" id="aiBtn" class="sub" hidden>AIで整える</button>
     </div>
